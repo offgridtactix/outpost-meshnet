@@ -109,7 +109,14 @@ configuration and a wire label, not different firmware.
 
 ## License
 
-The firmware is GPLv3 (it is a derivative of the GPLv3 Meshtastic firmware). The Android app,
-console, and tools are the author's original code — see the LICENSE files in the repo for the
-terms that apply to each part. The OFFGRID TACTIX and Outpost names and logos are trademarks of
-the author and are not licensed with the code.
+This is a multi-part project, and the parts carry different licenses:
+
+- **firmware/ — GPLv3** (see firmware/LICENSE). The firmware is a derivative of the GPLv3
+  Meshtastic firmware, and its full source is published here under the GPLv3.
+- **Everything else — Apache-2.0** (see LICENSE). The Android app, the web console, the Wear OS
+  companion, the expansion apps, the tools and the docs are the author's original code. They
+  contain no Meshtastic code; they communicate with the radio over the standard BLE/serial
+  client protocol, and they work with stock Meshtastic radios as well.
+
+Third-party components keep their own licenses — see NOTICE. The OFFGRID TACTIX and Outpost
+names and the shield logo are trademarks of the author and are not licensed with the code.
