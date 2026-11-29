@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon background layer (0.9.46): the new logo's BLACK,
+     full bleed (marketing/logo-final master). Before 0.9.46 this was
+     the old icon's dark green #062113. See mipmap-anydpi-v26/
+     ic_launcher.xml. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M0,0 H108 V108 H0 Z" />
+</vector>

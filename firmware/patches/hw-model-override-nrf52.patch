@@ -1,0 +1,16 @@
+--- a/src/platform/nrf52/architecture.h
++++ b/src/platform/nrf52/architecture.h
+@@ -60,8 +60,12 @@
+ // set HW_VENDOR
+ //
+ 
+ // This string must exactly match the case used in release file names or the android updater won't work
+-#ifdef ARDUINO_NRF52840_PCA10056
++// outpost-hw-model: OGT targets define OUTPOST_HW_MODEL (per-product code,
++// e.g. 241 = OUTPOST Sentinel) and report it instead of the stock board code.
++#if defined(OUTPOST_HW_MODEL)
++#define HW_VENDOR ((meshtastic_HardwareModel)OUTPOST_HW_MODEL)
++#elif defined(ARDUINO_NRF52840_PCA10056)
+ #define HW_VENDOR meshtastic_HardwareModel_NRF52840DK
+ #elif defined(ARDUINO_NRF52840_PPR)
+ #define HW_VENDOR meshtastic_HardwareModel_PPR

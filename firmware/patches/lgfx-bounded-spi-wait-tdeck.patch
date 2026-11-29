@@ -1,0 +1,204 @@
+--- a/.pio/libdeps/t-deck-tft/LovyanGFX/src/lgfx/v1/platforms/esp32/Bus_SPI.cpp
++++ b/.pio/libdeps/t-deck-tft/LovyanGFX/src/lgfx/v1/platforms/esp32/Bus_SPI.cpp
+@@ -38,6 +38,9 @@
+ #include <driver/rtc_io.h>
+ #include <esp_heap_caps.h>
+ #include <esp_log.h>
++#include <esp_timer.h>
++#include <freertos/FreeRTOS.h>
++#include <freertos/task.h>
+ 
+ #if __has_include (<esp_private/periph_ctrl.h>)
+  #include <esp_private/periph_ctrl.h>
+@@ -329,10 +332,38 @@
+ #endif
+   }
+ 
++
++  // OUTPOST 0.9.29 - GSOD fix: bounded register wait. Stock LovyanGFX
++  // spins on the SPI/DMA status registers forever (while (*reg & MASK);).
++  // A wedged transaction in the display path spun the core-0 TFT task,
++  // starved the idle task, and the 90 s task watchdog aborted the chip -
++  // the T-Deck green-screen deaths (0.9.21 coredump: TWDT abort, IDLE0
++  // starved). Spin briefly (legit transfers finish in us-ms), then yield
++  // while waiting and log the wedge: worst case is a frozen frame and a
++  // named log line, never a dead radio.
++  static void outpostBoundedRegWait(volatile uint32_t *reg, uint32_t mask, int site)
++  {
++    if (!(*reg & mask)) return;
++    const int64_t t0 = esp_timer_get_time();
++    int64_t nextLogUs = 1000000;
++    while (*reg & mask)
++    {
++      const int64_t el = esp_timer_get_time() - t0;
++      if (el < 20000) continue; // 20 ms hard-spin budget
++      if (el >= nextLogUs)
++      {
++        ESP_LOGE("LGFX", "OUTPOST bounded wait: SPI/DMA reg stuck %lld ms (site line %d, val=%08lx)",
++                 (long long)(el / 1000), site, (unsigned long)(*reg));
++        nextLogUs = el + 30000000;
++      }
++      if (xTaskGetSchedulerState() == taskSCHEDULER_RUNNING) vTaskDelay(1);
++    }
++  }
++
+   void Bus_SPI::wait(void)
+   {
+     auto spi_cmd_reg = _spi_cmd_reg;
+-    while (*spi_cmd_reg & SPI_USR);
++    outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);
+   }
+ 
+   bool Bus_SPI::busy(void) const
+@@ -357,18 +388,18 @@
+ #endif
+ 
+ #if !defined ( CONFIG_IDF_TARGET ) || defined ( CONFIG_IDF_TARGET_ESP32 )
+-    while (*spi_cmd_reg & SPI_USR) {}    // wait SPI
++    outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);    // wait SPI
+ #else
+     auto dma = _clear_dma_reg;
+     if (dma)
+     {
+       _clear_dma_reg = nullptr;
+-      while (*spi_cmd_reg & SPI_USR) {}    // wait SPI
++      outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);    // wait SPI
+       *dma = 0;
+     }
+     else
+     {
+-      while (*spi_cmd_reg & SPI_USR) {}    // wait SPI
++      outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);    // wait SPI
+     }
+ #endif
+ 
+@@ -400,18 +431,18 @@
+ #endif
+ 
+ #if !defined ( CONFIG_IDF_TARGET ) || defined ( CONFIG_IDF_TARGET_ESP32 )
+-    while (*spi_cmd_reg & SPI_USR) {}    // wait SPI
++    outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);    // wait SPI
+ #else
+     auto dma = _clear_dma_reg;
+     if (dma)
+     {
+       _clear_dma_reg = nullptr;
+-      while (*spi_cmd_reg & SPI_USR) {}    // wait SPI
++      outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);    // wait SPI
+       *dma = 0;
+     }
+     else
+     {
+-      while (*spi_cmd_reg & SPI_USR) {}    // wait SPI
++      outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);    // wait SPI
+     }
+ #endif
+ #if defined LGFX_USE_QSPI
+@@ -445,7 +476,7 @@
+     if (1 == count)
+     {
+       --bit_length;
+-      while (*spi_cmd_reg & SPI_USR);    // wait SPI
++      outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);    // wait SPI
+ #if defined ( CONFIG_IDF_TARGET ) && !defined ( CONFIG_IDF_TARGET_ESP32 )
+       if (dma) { *dma = 0; }
+ #endif
+@@ -480,7 +511,7 @@
+     length -= len;
+     --len;
+ 
+-    while (*spi_cmd_reg & SPI_USR) {}  // wait SPI
++    outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);  // wait SPI
+ #if defined ( CONFIG_IDF_TARGET ) && !defined ( CONFIG_IDF_TARGET_ESP32 )
+     if (dma) { *dma = 0; }
+ #endif
+@@ -526,18 +557,18 @@
+     {
+       length -= len;
+       --len;
+-      while (*spi_cmd_reg & SPI_USR);
++      outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);
+       *spi_mosi_dlen_reg = len;
+       *spi_cmd_reg = SPI_EXECUTE;
+       if (0 == length) return;
+     }
+ 
+-    while (*spi_cmd_reg & SPI_USR);
++    outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);
+     *spi_mosi_dlen_reg = limit - 1;
+     *spi_cmd_reg = SPI_EXECUTE;
+     while (length -= limit)
+     {
+-      while (*spi_cmd_reg & SPI_USR);
++      outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);
+       *spi_cmd_reg = SPI_EXECUTE;
+     }
+   }
+@@ -706,7 +737,7 @@
+         auto spi_dma_out_link2_reg = _spi_dma_out_link2_reg;
+         #endif
+         auto cmd = _spi_cmd_reg;
+-        while (*cmd & SPI_USR) {}
++        outpostBoundedRegWait(cmd, SPI_USR, __LINE__);
+         *spi_dma_out_link_reg = 0;
+         _setup_dma_desc_links(data, length);
+ 
+@@ -731,19 +762,19 @@
+ 
+         // DMA準備完了待ち;
+  #if defined ( DMA_OUTFIFO_EMPTY_CH0 )
+-        while (*_spi_dma_outstatus_reg & DMA_OUTFIFO_EMPTY_CH0 ) {}
++        outpostBoundedRegWait(_spi_dma_outstatus_reg, DMA_OUTFIFO_EMPTY_CH0, __LINE__);
+  #endif
+         exec_spi();
+ 
+         if (length -= len)
+         {
+-          while (*cmd & SPI_USR) {}
++          outpostBoundedRegWait(cmd, SPI_USR, __LINE__);
+           set_write_len(SPI_MS_DATA_BITLEN + 1);
+           goto label_start;
+           do
+           {
+             vTaskDelay(1 / portTICK_PERIOD_MS);
+-            while (*cmd & SPI_USR) {}
++            outpostBoundedRegWait(cmd, SPI_USR, __LINE__);
+ label_start:
+             exec_spi();
+           } while (length -= ((SPI_MS_DATA_BITLEN + 1) >> 3));
+@@ -769,7 +800,7 @@
+ 
+         // DMA準備完了待ち;
+  #if defined (SPI_DMA_OUTFIFO_EMPTY)
+-        while (*_spi_dma_outstatus_reg & SPI_DMA_OUTFIFO_EMPTY ) {}
++        outpostBoundedRegWait(_spi_dma_outstatus_reg, SPI_DMA_OUTFIFO_EMPTY, __LINE__);
+  #else
+   #if defined ( LGFX_SPIDMA_WORKAROUND )
+         if (_dma_ch) { spicommon_dmaworkaround_transfer_active(_dma_ch); }
+@@ -949,7 +980,7 @@
+     set_write_len(len << 3);
+     // DMA準備完了待ち;
+  #if defined ( DMA_OUTFIFO_EMPTY_CH0 )
+-    while (*_spi_dma_outstatus_reg & DMA_OUTFIFO_EMPTY_CH0 ) {}
++    outpostBoundedRegWait(_spi_dma_outstatus_reg, DMA_OUTFIFO_EMPTY_CH0, __LINE__);
+  #endif
+     exec_spi();
+ 
+@@ -981,7 +1012,7 @@
+     set_write_len(len << 3);
+     // DMA準備完了待ち;
+  #if defined (SPI_DMA_OUTFIFO_EMPTY)
+-    while (*_spi_dma_outstatus_reg & SPI_DMA_OUTFIFO_EMPTY ) {}
++    outpostBoundedRegWait(_spi_dma_outstatus_reg, SPI_DMA_OUTFIFO_EMPTY, __LINE__);
+  #else
+   #if defined ( LGFX_SPIDMA_WORKAROUND )
+     if (_dma_ch) { spicommon_dmaworkaround_transfer_active(_dma_ch); }
+@@ -1048,7 +1079,7 @@
+     *spi_cmd_reg = SPI_EXECUTE;
+     auto spi_w0_reg = _spi_w0_reg;
+     uint32_t mask = (32 > bit_length) ? ~getSwap32((1 << (32 - bit_length))-1) : ~0;
+-    while (*spi_cmd_reg & SPI_USR);
++    outpostBoundedRegWait(spi_cmd_reg, SPI_USR, __LINE__);
+     return *spi_w0_reg & mask;
+   }
+ 

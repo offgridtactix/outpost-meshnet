@@ -1,0 +1,11 @@
+--- a/.pio/libdeps/seeed-sensecap-indicator-tft/meshtastic-device-ui/include/graphics/driver/LGFXDriver.h
++++ b/.pio/libdeps/seeed-sensecap-indicator-tft/meshtastic-device-ui/include/graphics/driver/LGFXDriver.h
+@@ -360,7 +360,7 @@
+     ILOG_DEBUG("LGFX init...");
+     lgfx->init();
+     lgfx->setBrightness(defaultBrightness);
+-    lgfx->fillScreen(LGFX::color565(0x3D, 0xDA, 0x83));
++    lgfx->fillScreen(LGFX::color565(0x00, 0x00, 0x00)); // outpostBlackInit (0.9.31): black first frame, not the stock mint-green flash before the boot splash
+ 
+     if (hasTouch()) {
+ #ifndef CUSTOM_TOUCH_DRIVER

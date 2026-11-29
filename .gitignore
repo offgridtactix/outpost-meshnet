@@ -1,0 +1,12 @@
+# build outputs and machine-local state
+*.log
+*.apk
+*.bin
+*.uf2
+*.aab
+__pycache__/
+android/build/
+android/local.properties
+wear/build/
+firmware/meshtastic-firmware/
+release/

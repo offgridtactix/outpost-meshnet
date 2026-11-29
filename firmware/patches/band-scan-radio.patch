@@ -1,0 +1,111 @@
+--- a/src/mesh/RadioLibInterface.h
++++ b/src/mesh/RadioLibInterface.h
+@@ -135,6 +135,33 @@
+      */
+     int32_t getAverageNoiseFloor();
+ 
++    // ---- Outpost band scan (outpost-band-scan) ----
++    // Support for the OverlandModule band sweep (OVL1:SCAN?). The channel
++    // plan is derived with the same inputs applyModemConfig() uses
++    // (myRegion + this interface's bw), so a scan steps exactly the slots
++    // the firmware itself picks for the active preset. Sampling retunes
++    // the radio directly (SPI access is serialized by the locking HAL);
++    // callers must check bandScanIdle() first and bandScanRestore() when
++    // done so normal receive resumes on the home channel.
++    /** Number of channels in the active region+preset plan (0 = unknown). */
++    uint16_t bandScanChannelCount();
++    /** Center frequency (MHz, incl. frequency_offset) of plan channel idx. */
++    float bandScanChannelFreq(uint16_t idx);
++    /** Plan index of the home (primary) channel, or -1 when the radio is
++     *  on a verbatim override frequency rather than a plan slot. */
++    int32_t bandScanHomeIndex();
++    /** True when the radio can be borrowed: nothing sending, nothing
++     *  queued, no packet being received, no RX interrupt pending. */
++    bool bandScanIdle();
++    /** True when a mesh transmission is queued (mid-sweep abort check). */
++    bool bandScanTxQueued();
++    /** Tune to freq, listen dwellMs, report the peak instantaneous RSSI
++     *  (dBm) seen. peakRssi stays -128 when no valid sample was read.
++     *  Returns false on a radio error. Leaves the radio tuned to freq. */
++    bool bandScanSample(float freq, uint16_t dwellMs, int16_t &peakRssi);
++    /** Return the radio to the home frequency and normal receive. */
++    void bandScanRestore();
++
+     /**
+      * Glue functions called from ISR land
+      */
+--- a/src/mesh/RadioLibInterface.cpp
++++ b/src/mesh/RadioLibInterface.cpp
+@@ -352,6 +352,72 @@
+     LOG_INFO("Noise floor reset - rolling window collection will restart");
+ }
+ 
++// ---- Outpost band scan (outpost-band-scan) ----
++// Plan math mirrors RadioInterface::applyModemConfig() exactly.
++
++uint16_t RadioLibInterface::bandScanChannelCount()
++{
++    if (!myRegion)
++        return 0;
++    float step = myRegion->spacing + (bw / 1000.0f);
++    if (step <= 0)
++        return 0;
++    uint32_t n = (uint32_t)floorf((myRegion->freqEnd - myRegion->freqStart) / step);
++    return n > 512 ? 512 : (uint16_t)n;
++}
++
++float RadioLibInterface::bandScanChannelFreq(uint16_t idx)
++{
++    if (!myRegion)
++        return 0;
++    return myRegion->freqStart + (bw / 2000.0f) + idx * (bw / 1000.0f) + config.lora.frequency_offset;
++}
++
++int32_t RadioLibInterface::bandScanHomeIndex()
++{
++    uint32_t n = getChannelNum();
++    if (n == UINT32_MAX || n >= bandScanChannelCount())
++        return -1; // verbatim override frequency — not a plan slot
++    return (int32_t)n;
++}
++
++bool RadioLibInterface::bandScanIdle()
++{
++    return iface && !isSending() && txQueue.empty() && canSendImmediately() && !isIRQPending();
++}
++
++bool RadioLibInterface::bandScanTxQueued()
++{
++    return !txQueue.empty();
++}
++
++bool RadioLibInterface::bandScanSample(float freq, uint16_t dwellMs, int16_t &peakRssi)
++{
++    if (!iface)
++        return false;
++    if (iface->setFrequency(freq) != RADIOLIB_ERR_NONE)
++        return false;
++    iface->startReceive(); // continuous RX for the dwell; bandScanRestore() resumes normal duty-cycled RX
++    peakRssi = -128;
++    uint32_t t0 = millis();
++    do {
++        int16_t r = getCurrentRSSI();
++        if (r < 0 && r > -128 && r > peakRssi)
++            peakRssi = r;
++        if (millis() - t0 < dwellMs)
++            delay(10);
++    } while (millis() - t0 < dwellMs);
++    return true;
++}
++
++void RadioLibInterface::bandScanRestore()
++{
++    if (!iface)
++        return;
++    iface->setFrequency(getFreq());
++    startReceive();
++}
++
+ bool RadioLibInterface::randomBytes(uint8_t *buffer, size_t length)
+ {
+     if (!buffer || length == 0 || !iface) {

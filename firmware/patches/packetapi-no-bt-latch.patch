@@ -1,0 +1,28 @@
+--- a/src/mesh/api/PacketAPI.cpp
++++ b/src/mesh/api/PacketAPI.cpp
+@@ -24,19 +24,12 @@
+ 
+ int32_t PacketAPI::runOnce()
+ {
+-    bool success = false;
+-#ifndef ARCH_PORTDUINO
+-    if (config.bluetooth.enabled) {
+-        if (!programmingMode) {
+-            // in programmingMode we don't send any packets to the client except this one notify
+-            programmingMode = true;
+-            success = notifyProgrammingMode();
+-        }
+-    } else
+-#endif
+-    {
+-        success = sendPacket();
+-    }
++    // OUTPOST PATCH (firmware/patches/packetapi-no-bt-latch.patch): upstream latched
++    // programmingMode whenever bluetooth.enabled, starving the internal display
++    // client of its config dump and trapping the deck UI on the BT glyph (see
++    // OUTPOST PENDING.md, "DECK BLUETOOTH TRAP"). Always serve packets normally;
++    // the on-demand pairing entry is client-side and unaffected.
++    bool success = sendPacket();
+     success |= receivePacket();
+     return success ? 10 : 50;
+ }

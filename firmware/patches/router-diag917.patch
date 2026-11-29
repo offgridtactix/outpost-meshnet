@@ -1,0 +1,23 @@
+--- a/src/mesh/Router.cpp
++++ b/src/mesh/Router.cpp
+@@ -370,7 +370,10 @@
+         meshtastic_MeshPacket *p_decoded = packetPool.allocCopy(*p);
+         DEBUG_HEAP_AFTER("Router::send", p_decoded);
+ 
++        // diag917-enc (0.9.17): bisect the encode gap the deck-send freezes die in
++        LOG_INFO("DIAG917 enc> id=%u", (unsigned)p->id);
+         auto encodeResult = perhapsEncode(p);
++        LOG_INFO("DIAG917 enc< id=%u", (unsigned)p->id);
+         if (encodeResult != meshtastic_Routing_Error_NONE) {
+             packetPool.release(p_decoded);
+             p->channel = 0; // Reset the channel to 0, so we don't use the failing hash again
+@@ -692,7 +695,9 @@
+                 // No suitable channel could be found for
+                 return meshtastic_Routing_Error_NO_CHANNEL;
+             }
++            LOG_INFO("DIAG917 encPkt> id=%u", (unsigned)p->id);
+             crypto->encryptPacket(getFrom(p), p->id, numbytes, bytes);
++            LOG_INFO("DIAG917 encPkt< id=%u", (unsigned)p->id);
+             memcpy(p->encrypted.bytes, bytes, numbytes);
+         }
+ #else

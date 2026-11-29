@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive-icon foreground layer (0.9.46): the NEW Outpost logo
+     graphic (amber lattice tower + arcs over mountains, from
+     marketing/logo-final) as a raster — the filled lattice artwork
+     cannot be expressed in the old vector's stroke geometry. The
+     source PNG (drawable-nodpi/ic_launcher_mark.png) carries the
+     mark at 72% centred in a square canvas, so the art stays inside
+     the adaptive mask safe zone on every launcher shape and is only
+     ever scaled uniformly (never squeezed). Before 0.9.46 this layer
+     was a vector of the retired tower-over-mountains mark. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/ic_launcher_mark" />

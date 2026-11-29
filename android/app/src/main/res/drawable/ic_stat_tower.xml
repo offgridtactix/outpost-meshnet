@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification small icon (0.9.50): a white silhouette of the NEW
+     Outpost mark, geometry measured from the final master graphic
+     (marketing/logo-final/outpost-mark-amber-transparent-1024.png):
+     elliptical signal arcs, a lattice tower with three X-braced
+     cells and three crossbars, and a twin-peaked ridge with a deep
+     center valley — the bottom lattice cell reads as the diamond
+     notch at the ridge's center base. Android tints small icons
+     from their alpha, so the mark is drawn in solid white: arcs,
+     legs and braces as strokes, the ridge and tower bars filled. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- mountain ridge -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M1.20,21.44 L2.70,19.16 L4.20,16.85 L5.70,14.85 L6.64,15.85 L7.70,14.41 L8.70,12.97 L9.07,12.44 L9.64,16.28 L10.58,17.44 L11.33,18.28 L12.08,19.06 L12.83,18.19 L13.70,16.91 L14.70,15.91 L15.83,15.07 L16.96,13.66 L17.71,14.73 L19.21,16.85 L20.71,18.04 L22.77,21.38 L22.80,21.44 Z" />
+    <!-- pin ball and spike, apex triangle, crossbars -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M11.94,5.16 h0.28 v0.28 h-0.28 Z M11.95,5.30 h0.26 v0.65 h-0.26 Z M12.08,5.85 L11.74,7.47 L12.42,7.47 Z M10.51,8.08 h3.13 v0.38 h-3.13 Z M11.45,9.09 h1.26 v0.33 h-1.26 Z M10.14,10.00 h3.88 v0.63 h-3.88 Z" />
+    <!-- tower legs and X braces -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="0.55"
+        android:strokeLineCap="round"
+        android:pathData="M11.74,7.47 L9.85,17.80 M12.42,7.47 L14.31,17.80 M11.12,10.58 L13.38,12.55 M13.04,10.58 L10.78,12.55 M10.78,12.55 L13.72,14.52 M13.38,12.55 L10.44,14.52 M10.44,14.52 L14.06,16.46 M13.72,14.52 L10.10,16.46" />
+    <!-- signal arcs: ellipses centered (12.07,7.59), radii
+         (5.15,4.64) and (3.33,2.84), tips below center -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round"
+        android:pathData="M7.42,9.59 A5.15,4.64 0 1 1 16.72,9.59" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="0.9"
+        android:strokeLineCap="round"
+        android:pathData="M9.06,8.81 A3.33,2.84 0 1 1 15.08,8.81" />
+</vector>

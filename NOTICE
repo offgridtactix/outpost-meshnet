@@ -1,0 +1,28 @@
+Outpost Meshnet — licensing and attribution
+
+This repository is a multi-part project:
+
+- firmware/ is licensed under the GNU General Public License v3.0
+  (see firmware/LICENSE). It is a derivative of the Meshtastic
+  firmware (GPLv3); building it requires the upstream Meshtastic
+  tree, which firmware/setup.sh clones — upstream is not vendored
+  here.
+- Everything else in this repository — the Android app, the web
+  console, the Wear OS companion, the expansion apps, the tools
+  and the documentation — is licensed under the Apache License 2.0
+  (see LICENSE at the repository root).
+
+Third-party components keep their own licenses:
+
+- Lua C runtime (firmware/src/lua/): MIT-style license,
+  (c) 1994-2023 Lua.org, PUC-Rio. Notices in the source files.
+- LuaJ 3.0.1 (android/app/src/main/java/org/luaj/vm2/): BSD-style
+  license; see VENDORED.md in that directory and the file headers.
+- esptool-js (bundled in console/outpost-console.html): Apache
+  License 2.0, (c) Espressif Systems — https://github.com/espressif/esptool-js
+- Map background assets derive from SRTM elevation data
+  (public domain).
+
+OFFGRID TACTIX, Outpost and the shield logo are trademarks of
+their owner. No license in this repository grants rights to those
+names or marks.

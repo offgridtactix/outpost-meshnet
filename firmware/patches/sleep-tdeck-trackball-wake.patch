@@ -1,0 +1,23 @@
+--- a/src/sleep.cpp
++++ b/src/sleep.cpp
+@@ -429,6 +429,20 @@
+ #ifdef KB_INT
+     gpio_wakeup_enable((gpio_num_t)KB_INT, GPIO_INTR_LOW_LEVEL);
+ #endif
++#ifdef TB_PRESS
++    // outpost-tb-wake (0.9.23): the T-Deck variant defines no
++    // BUTTON_PIN/KB_INT/ROTARY_PRESS, so without this the only armed
++    // light-sleep wake source was the LoRa interrupt and the deck
++    // came back from light sleep only via radio traffic or reboot
++    // (field log 2026-11-09). The trackball press + directions are
++    // plain GPIOs (0/3/15/1/2, idle high, pulse low); arm them all
++    // so any trackball use wakes the CPU.
++    gpio_wakeup_enable((gpio_num_t)TB_PRESS, GPIO_INTR_LOW_LEVEL);
++    gpio_wakeup_enable((gpio_num_t)TB_UP, GPIO_INTR_LOW_LEVEL);
++    gpio_wakeup_enable((gpio_num_t)TB_DOWN, GPIO_INTR_LOW_LEVEL);
++    gpio_wakeup_enable((gpio_num_t)TB_LEFT, GPIO_INTR_LOW_LEVEL);
++    gpio_wakeup_enable((gpio_num_t)TB_RIGHT, GPIO_INTR_LOW_LEVEL);
++#endif
+ #ifdef BUTTON_PIN
+     gpio_num_t pin = (gpio_num_t)(config.device.button_gpio ? config.device.button_gpio : BUTTON_PIN);
+     gpio_wakeup_enable(pin, GPIO_INTR_LOW_LEVEL);

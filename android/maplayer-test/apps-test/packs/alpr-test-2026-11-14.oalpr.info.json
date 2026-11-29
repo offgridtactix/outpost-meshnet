@@ -1,0 +1,13 @@
+{
+ "id": "alpr-test",
+ "kind": "datapack",
+ "name": "ALPR Cameras \u2014 Test",
+ "version": "2026-11-14",
+ "package": "packs/alpr-test-2026-11-14.oalpr",
+ "size": 1061,
+ "sha256": "6ae37fbf57861cc3f20a9ab7be87a77f2ad0d70b7a57e2afa05f4ce337e2795a",
+ "cameras": 7,
+ "license": "TEST",
+ "attribution": "Synthetic test data",
+ "updated": "2026-11-14"
+}

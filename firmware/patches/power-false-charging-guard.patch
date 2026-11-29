@@ -1,0 +1,46 @@
+diff --git a/src/Power.cpp b/src/Power.cpp
+index ef1143d..f81ba6e 100644
+--- a/src/Power.cpp
++++ b/src/Power.cpp
+@@ -481,7 +481,7 @@ class AnalogBatteryLevel : public HasBatteryLevel
+ #elif defined(MUZI_BASE) || defined(PROMICRO_DIY_TCXO)
+         return powerHAL_isVBUSConnected();
+ #endif
+-        return getBattVoltage() > chargingVolt;
++        return voltageOnlyVbusIn();
+     }
+ 
+     /// Assume charging if we have a battery and external power is connected.
+@@ -540,6 +540,32 @@ class AnalogBatteryLevel : public HasBatteryLevel
+     float last_read_value = (OCV[NUM_OCV_POINTS - 1] * NUM_CELLS);
+     uint32_t last_read_time_ms = 0;
+ 
++    // Outpost 0.9.28 — false-charging guard for the voltage-only VBUS
++    // fallback: on boards with no charge-detect hardware (T-Deck: no
++    // PMU/pin) the ADC chain over-reads, so a resting full cell
++    // (4.22–4.25 V read) crosses the 4210 mV threshold and reports
++    // phantom "Charging". A real charger holds the rail far above
++    // the threshold or visibly lifts it; a resting cell is flat or
++    // decaying. Report VBUS only on a clear surplus (>= +160 mV) or
++    // a sustained rise (>= 30 mV over the trailing 10-min minimum).
++    // Boards with detect hardware return earlier, unchanged.
++    uint32_t vbusWinMin = 0;   // trailing-window minimum (mV)
++    uint32_t vbusWinMinAt = 0; // millis() when that minimum was set
++    bool voltageOnlyVbusIn()
++    {
++        uint32_t v = (uint32_t)getBattVoltage();
++        uint32_t nowMs = millis();
++        if (vbusWinMin == 0 || v < vbusWinMin || nowMs - vbusWinMinAt > 600000) {
++            vbusWinMin = v;
++            vbusWinMinAt = nowMs;
++        }
++        if (v <= (uint32_t)chargingVolt)
++            return false;
++        if (v >= (uint32_t)chargingVolt + 160)
++            return true;
++        return v - vbusWinMin >= 30;
++    }
++
+ #if HAS_TELEMETRY && !MESHTASTIC_EXCLUDE_ENVIRONMENTAL_SENSOR && defined(HAS_RAKPROT)
+ 
+     uint16_t getRAKVoltage() { return rak9154Sensor.getBusVoltageMv(); }

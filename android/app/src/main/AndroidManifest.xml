@@ -1,0 +1,82 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.offgridtactix.outpost"
+    android:versionCode="990"
+    android:versionName="0.9.90">
+
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <!-- 0.9.58: proximity alerts (ALPR spec 6.4) — background
+         location is what lets warnings fire with the screen off;
+         the feature degrades honestly to foreground-only without
+         it, and the app says so on its status screen. -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
+
+    <application
+        android:label="Outpost"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:theme="@style/OutpostTheme"
+        android:allowBackup="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".OverdueAlertActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Dialog.NoActionBar"
+            android:excludeFromRecents="true"
+            android:showOnLockScreen="true"
+            android:turnScreenOn="true" />
+        <receiver
+            android:name=".OverdueReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.offgridtactix.outpost.OVERDUE_GRACE" />
+                <action android:name="com.offgridtactix.outpost.OVERDUE_ESCALATE" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:name=".CheckinReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.offgridtactix.outpost.CHECKIN_TICK" />
+                <action android:name="com.offgridtactix.outpost.CHECKIN_GRACE" />
+                <action android:name="com.offgridtactix.outpost.CHECKIN_ALERT" />
+            </intent-filter>
+        </receiver>
+        <service
+            android:name=".LinkService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+        <!-- 0.9.58: the one location foreground service (ALPR spec
+             6.2) — runs only while an expansion app holds a
+             proximity-alert registration. -->
+        <service
+            android:name=".AlprAlertService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+    </application>
+
+</manifest>

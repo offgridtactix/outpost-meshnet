@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31+) system splash screen: the OS draws this
+     starter screen (app icon on a background) before any app code
+     runs. 0.9.43: paint its background PURE BLACK so the icon flash
+     blends into the app's own animated black intro instead of
+     flashing the default window color first. -->
+<resources>
+    <style name="OutpostTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowSplashScreenBackground">#000000</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#000000</item>
+    </style>
+</resources>

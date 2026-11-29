@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive launcher icon (0.9.31; logo replaced 0.9.46). minSdk is
+     26, so every supported device resolves @mipmap/ic_launcher
+     through this file: black background layer + the new logo graphic
+     as the foreground layer. The legacy PNG mipmaps carry the full
+     squircle logo (black squircle, thin amber border) regenerated
+     from marketing/logo-final/outpost-logo-final-512.png. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_background" />
+    <foreground android:drawable="@drawable/ic_launcher_foreground" />
+</adaptive-icon>

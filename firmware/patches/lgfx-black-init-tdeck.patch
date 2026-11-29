@@ -1,0 +1,10 @@
+--- a/.pio/libdeps/t-deck-tft/meshtastic-device-ui/include/graphics/driver/LGFXDriver.h
++++ b/.pio/libdeps/t-deck-tft/meshtastic-device-ui/include/graphics/driver/LGFXDriver.h
+@@ -414,7 +414,7 @@
+     }
+     lgfx->setBrightness(defaultBrightness);
+-    lgfx->fillScreen(LGFX::color565(0x3D, 0xDA, 0x83));
++    lgfx->fillScreen(LGFX::color565(0x00, 0x00, 0x00)); // outpostBlackInit (0.9.31): black first frame, not the stock mint-green flash before the boot splash
+ 
+     if (hasTouch()) {
+ #ifndef CUSTOM_TOUCH_DRIVER

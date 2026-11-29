@@ -1,0 +1,31 @@
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -1094,7 +1094,17 @@
+ extern meshtastic_DeviceMetadata getDeviceMetadata()
+ {
+     meshtastic_DeviceMetadata deviceMetadata;
++#ifdef OUTPOST_VERSION
++    // outpost-metadata-stamp: Outpost builds identify themselves in
++    // DeviceMetadata as "<upstream>-outpost.<ver>" so clients can tell
++    // Outpost firmware from stock (convention in docs/PROTOCOL.md).
++    // The widened field below (18 -> 32) is part of this same patch:
++    // "2.7.27.6d41e27-outpost.0.9.6" cannot fit the upstream 18 bytes.
++    snprintf(deviceMetadata.firmware_version, sizeof(deviceMetadata.firmware_version), "%s-outpost.%s",
++             optstr(APP_VERSION), OUTPOST_VERSION);
++#else
+     strncpy(deviceMetadata.firmware_version, optstr(APP_VERSION), sizeof(deviceMetadata.firmware_version));
++#endif
+     deviceMetadata.device_state_version = DEVICESTATE_CUR_VER;
+     deviceMetadata.canShutdown = pmu_found || HAS_CPU_SHUTDOWN;
+     deviceMetadata.hasBluetooth = HAS_BLUETOOTH;
+--- a/src/mesh/generated/meshtastic/mesh.pb.h
++++ b/src/mesh/generated/meshtastic/mesh.pb.h
+@@ -1310,7 +1310,7 @@
+ /* Device metadata response */
+ typedef struct _meshtastic_DeviceMetadata {
+     /* Device firmware version string */
+-    char firmware_version[18];
++    char firmware_version[32]; /* outpost-metadata-stamp: widened from 18 so "<base>-outpost.<ver>" fits */
+     /* Device state version */
+     uint32_t device_state_version;
+     /* Indicates whether the device can shutdown CPU natively or via power management chip */

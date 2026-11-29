@@ -1,0 +1,16 @@
+--- a/src/platform/esp32/architecture.h
++++ b/src/platform/esp32/architecture.h
+@@ -59,8 +59,12 @@
+ //
+ 
+ // This string must exactly match the case used in release file names or the android updater won't work
+ 
+-#if defined(TBEAM_V10)
++// outpost-hw-model: OGT targets define OUTPOST_HW_MODEL (per-product code,
++// e.g. 241 = OUTPOST Sentinel) and report it instead of the stock board code.
++#if defined(OUTPOST_HW_MODEL)
++#define HW_VENDOR ((meshtastic_HardwareModel)OUTPOST_HW_MODEL)
++#elif defined(TBEAM_V10)
+ #define HW_VENDOR meshtastic_HardwareModel_TBEAM
+ #elif defined(TBEAM_V07)
+ #define HW_VENDOR meshtastic_HardwareModel_TBEAM_V0P7

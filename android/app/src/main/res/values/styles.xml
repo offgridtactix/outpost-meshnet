@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App theme (0.9.43). Identical to the platform theme it replaces;
+     it exists so the v31 override below can hang the Android 12+
+     system-splash attributes on it. The splash attributes are
+     API 31+, so they live ONLY in values-v31 — referencing them
+     here would fail to resolve on older platforms. -->
+<resources>
+    <style name="OutpostTheme" parent="@android:style/Theme.Material.NoActionBar" />
+</resources>

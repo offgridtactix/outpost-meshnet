@@ -1,0 +1,22 @@
+--- a/src/mesh/Router.cpp
++++ b/src/mesh/Router.cpp
+@@ -12,6 +12,7 @@
+ #include "main.h"
+ #include "mesh-pb-constants.h"
+ #include "meshUtils.h"
++#include "modules/OutpostRfFeed.h" // outpost-rf-feed: Expansions TX tap
+ #include "modules/RoutingModule.h"
+ 
+ #include "mqtt/MQTT.h"
+@@ -393,6 +394,11 @@
+     }
+ #endif
+ 
++    // outpost-rf-feed: every packet that actually leaves this radio (own
++    // sends AND relays) is reported to the Expansions RF feed so rf.stats()
++    // and tx airtime are real. Modules never see TX otherwise.
++    outpostRfNoteTx(p->from, (uint32_t)iface->getPacketTime(p));
++
+     assert(iface); // This should have been detected already in sendLocal (or we just received a packet from outside)
+     return iface->send(p);
+ }
